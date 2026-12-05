@@ -29,6 +29,8 @@ app.get('/', (req, res) => res.send('API running'));
 
 // Routes
 app.use('/api/ddugky', require('./routes/ddugky'));
+app.use('/api/pmayg-district', require('./routes/pmaygDistrict'));
+app.use('/api/pmayg-village', require('./routes/pmaygVillage'));
 
 // Unknown route
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found' }));
