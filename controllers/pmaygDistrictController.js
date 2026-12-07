@@ -151,7 +151,7 @@ const buildConvergenceRows = (body) =>
     );
 
 exports.saveDistrict = makeSaveHandler({
-    mainTable: 'PMAYGMain_MobileAppAnswer',
+    mainTable: 'PMAYGMain',
 
     lgdKeys: {
         LGD_State_Code: 'LgdStateCode',
@@ -183,22 +183,22 @@ exports.saveDistrict = makeSaveHandler({
         DemoHousesCount: 'DemoHousesCount',
         SocialAuditGPCount: 'SocialAuditGPCount',
         AreaOfficerAppUsed: 'AreaOfficer',
-        MasonsTrained: 'MasonsTrained',
-        MasonsCertified: 'MasonsCertified',
+        MasonsTrained: 'MasonTrained',
+        MasonsCertified: 'MasonCertified',
         BeneficiarySensitizationDone: 'BeneficiarySensitization',
         AuditHappenedTill2024: 'AuditHappened',
 
         // Grievances
         GrievancesReceived: 'GrievanceReceived',
-        GrievancesResolved: 'GrievancesResolved',
+        GrievancesResolved: 'GrievanceResolve',
         HelplineSetUp: 'HelplineNumber',
         OmbudspersonServiceUtilized: 'ServiceOmbudsperson',
 
         // PMU
         PMUSetUp: 'PMUState',
-        PMUMembersAvailable: 'PMUMembersAvailable',
-        DistrictPMUPostsVacant: 'DistrictPMUPostsVacant',
-        BlockPMUPostsVacant: 'BlockPMUPostsVacant',
+        PMUMembersAvailable: 'PMUMember',
+        DistrictPMUPostsVacant: 'PMUPost',
+        BlockPMUPostsVacant: 'NoPostsPMU',
         PMUSetUpRemark: 'NoPMUState',
 
         // IEC
@@ -212,7 +212,7 @@ exports.saveDistrict = makeSaveHandler({
     children: [
         {
             key: 'MaterialDetails',
-            table: 'PMAYGAssistanceMaterial_MobileAppAnswer',
+            table: 'PMAYGAssistanceMaterial',
             fk: 'PMAYGSNo',
             map: {
                 MaterialItemName: 'Item',
@@ -223,7 +223,7 @@ exports.saveDistrict = makeSaveHandler({
         },
         {
             key: 'AssistanceProvided',
-            table: 'PMAYGAssistanceProvided_MobileAppAnswer',
+            table: 'PMAYGAssistanceProvided',
             fk: 'PMAYGSNo',
             build: buildAssistanceRows,
             consumes: [
@@ -235,7 +235,7 @@ exports.saveDistrict = makeSaveHandler({
         },
         {
             key: 'StatusUtilization',
-            table: 'PMAYGStatusUtilization_MobileAppAnswer',
+            table: 'PMAYGStatusUtilization',
             fk: 'PMAYGSNo',
             build: buildStatusRows,
             consumes: YEARS.flatMap((year) => [
@@ -245,7 +245,7 @@ exports.saveDistrict = makeSaveHandler({
         },
         {
             key: 'TrainingDetails',
-            table: 'PMAYGTraining_MobileAppAnswer',
+            table: 'PMAYGTraining',
             fk: 'PMAYGSNo',
             build: buildTrainingRows,
             consumes: YEARS.flatMap((year) => [
@@ -255,7 +255,7 @@ exports.saveDistrict = makeSaveHandler({
         },
         {
             key: 'LandlessDetails',
-            table: 'PMAYGLandless_MobileAppAnswer',
+            table: 'PMAYGLandless',
             fk: 'PMAYGSNo',
             build: buildLandlessRows,
             consumes: YEARS.flatMap((year) => [
@@ -266,7 +266,7 @@ exports.saveDistrict = makeSaveHandler({
         },
         {
             key: 'ConvergenceDetails',
-            table: 'PMAYGConvergence_MobileAppAnswer',
+            table: 'PMAYGConvergence',
             fk: 'PMAYGSNo',
             build: buildConvergenceRows,
             consumes: YEARS.flatMap((year) => [

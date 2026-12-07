@@ -1,158 +1,152 @@
+
 const { makeSaveHandler } = require('../utils/formSaver');
 
+/**
+ * Actual payload: BeneficiaryDetails[]
+ * Original table: dbo.PMAYGVillageBeneficiary
+ */
 const beneficiaryMap = {
-    BeneficiaryID: 'BeneficiaryID',
-    BeneficiaryName: 'BeneficiariesName',
-    Gender: 'Gender',
-    FYOfSanction: 'SanctionFY',
-    CasteCategory: 'Caste',
+    txtBeneficiariesId: 'BeneficiariesId',
+    txtBeneficiariesName: 'BeneficiariesName',
+    ddlGender: 'Gender',
+    ddlFYSanction: 'SanctionFY',
+    ddlCasteCategory: 'Caste',
 
-    HouseSanctionedInNameOf: 'HouseSanctionedName',
-    HouseStatusBeforeSelection: 'StatusBeneficiaryHouse',
-    HouseStatusBeforeSelectionRemark: 'HouseStatusBeforeSelectionRemark',
+    ddlHouseSanctioned: 'HouseSanctionedName',
+    ddlBeneficiaryStatus: 'StatusBeneficiaryHouse',
+    txtPuccaHouse: 'PuccaHouse',
 
-    FallsUnderAutomaticExclusionCriteria: 'BeneficiaryFalls',
-    FallsUnderAutomaticExclusionCriteriaRemark: 'FallsUnderAutomaticExclusionCriteriaRemark',
+    rblBeneficiaryFalls: 'BeneficiaryFalls',
+    txtYesBeneficiaryFalls: 'YesBeneficiaryFalls',
 
-    InformedAboutNameInListBy: 'BeneficiaryInformed',
-    InformedAboutNameInListByRemark: 'InformedAboutNameInListByRemark',
+    ddlBeneficiaryInformed: 'BeneficiaryInformed',
+    txtBenficiaryOthers: 'BenficiaryOthers',
 
-    TimeTakenForRegistration: 'RegistrationTime',
-    AwareOfSchemeEntitlements: 'BeneficiaryFullyAware',
-    AwareOfSchemeEntitlementsRemark: 'AwareOfSchemeEntitlementsRemark',
+    ddlRegistration: 'RegistrationTime',
+    rblSchemeEntitlements: 'BeneficiaryFullyAware',
 
-    SensitizedByBlockOfficials: 'BeneficiarySensitized',
-    SensitizedByBlockOfficialsRemark: 'SensitizedByBlockOfficialsRemark',
+    rblBeneficiarySensitized: 'BeneficiarySensitized',
+    txtNoBeneficiarySensitized: 'NoBeneficiarySensitized',
 
-    SupportInDesignOrMaterialSelection: 'ReceiveSupport',
-    CorruptionBiasedSelectionComplaint: 'ComplaintCorruption',
-    CorruptionBiasedSelectionComplaintRemark: 'CorruptionBiasedSelectionComplaintRemark',
+    rblSelectingDesign: 'ReceiveSupport',
+    rblComplaint: 'ComplaintCorruption',
 
-    MoneyDemandedByFunctionary: 'PRIFunctionary',
-    MoneyDemandedByFunctionaryRemark: 'MoneyDemandedByFunctionaryRemark',
+    rblPRIFunctionary: 'PRIFunctionary',
+    txtYesPRIFunctionary: 'YesPRIFunctionary',
 
-    TotalAmountSanctioned: 'TotalAmountSanctioned',
+    txtAmountSanctioned: 'TotalAmountSanctioned',
 
-    Installment1Date: 'MonthInstallment1',
-    Installment1Amount: 'AmountInstallment1',
-    Installment2Date: 'MonthInstallment2',
-    Installment2Amount: 'AmountInstallment2',
-    Installment3Date: 'MonthInstallment3',
-    Installment3Amount: 'AmountInstallment3',
-    Installment4Date: 'MonthInstallment4',
-    Installment4Amount: 'AmountInstallment4',
+    txt1stInstallment: 'MonthInstallment1',
+    txtAmount1stInstallment: 'AmountInstallment1',
+    txt2stInstallment: 'MonthInstallment2',
+    txtAmount2stInstallment: 'AmountInstallment2',
+    txt3rdInstallment: 'MonthInstallment3',
+    txtAmount3rdInstallment: 'AmountInstallment3',
+    txt4thInstallment: 'MonthInstallment4',
+    txtAmount4thInstallment: 'AmountInstallment4',
 
-    DelayInInstallments: 'DelayInstallment',
-    DelayInInstallmentsRemark: 'DelayInInstallmentsRemark',
+    ddlInstallmentDelay: 'DelayInstallment',
+    txtYesInstallmentDelay: 'YesInstallmentDelay',
 
-    VBGRAMGPersondaysSanctioned: 'PersondaysWagesSanctioned',
-    VBGRAMGPersondaysPaid: 'PersondaysWagesPaid',
-    VBGRAMGAmountSanctioned: 'AmountSanctionedMGNREGA',
-    VBGRAMGAmountPaid: 'AmountPaidMGNREGA',
+    txtNoPersondaysSanctioned: 'PersondaysWagesSanctioned',
+    txtNoPersondaysPaid: 'PersondaysWagesPaid',
+    txtAmountSanctionedMGNREGA: 'AmountSanctionedMGNREGA',
+    txtAmountPaid: 'AmountPaidMGNREGA',
 
-    SBMGAssistanceAmount: 'AssistanceSBM',
-    OtherStateSchemeAssistanceAmount: 'AssistanceOtherStateScheme',
+    txtAssistanceSBMG: 'AssistanceSBM',
+    txtAssistanceStateScheme: 'AssistanceOtherStateScheme',
 
-    AssistanceReceivedBySamePersonAsList: 'PersonWhoeceivedAssistanceAmount',
-    AssistanceReceivedBySamePersonAsListRemark: 'AssistanceReceivedBySamePersonAsListRemark',
+    rblReceivedAssistanceAmount: 'PersonWhoeceivedAssistanceAmount',
+    txtNoReceivedAssistanceAmount: 'NoReceivedAssistanceAmount',
 
-    InstallmentsCreditedToOwnBankAccount: 'InstallmentsCredited',
-    InstallmentsCreditedToOwnBankAccountRemark: 'InstallmentsCreditedToOwnBankAccountRemark',
+    rblInstallmentsCredited: 'InstallmentsCredited',
+    txtNoInstallmentsCredited: 'NoInstallmentsCredited',
 
-    HouseStatusAtNLMVisit: 'StatusHouseConstructed',
-    HouseStatusAtNLMVisitRemark: 'HouseStatusAtNLMVisitRemark',
+    ddlHouseConstructedStatus: 'StatusHouseConstructed',
+    txtNoHouseConstructedStatus: 'NoHouseConstructedStatus',
 
-    HouseLooksRecentlyConstructed: 'HouseRecentlyConstructed',
-    HouseLooksRecentlyConstructedRemark: 'HouseLooksRecentlyConstructedRemark',
+    rblRecentlyConstructedHouse: 'HouseRecentlyConstructed',
+    txtNoRecentlyConstructedHouse: 'NoRecentlyConstructedHouse',
 
-    MonthsTakenToCompleteHouse: 'TimeTakenComplete',
-    RoomsConstructed: 'NoRoomsConstructed',
+    txtTimeTaken: 'TimeTakenComplete',
+    txtNoRoomsConstructed: 'NoRoomsConstructed',
 
-    WallMaterial: 'MaterialUsedWall',
-    RoofMaterial: 'MaterialUsedRoof',
+    ddlMaterialUsedWall: 'MaterialUsedWall',
+    ddlMaterialUsedRoof: 'MaterialUsedRoof',
 
-    WallsPlastered: 'WallsPlastered',
-    WallsPlasteredRemark: 'WallsPlasteredRemark',
+    rblWallsPlastered: 'WallsPlastered',
+    txtNoWallsPlastered: 'NoWallsPlastered',
 
-    TypeOfFlooring: 'TypeFlooring',
+    ddlFlooringType: 'TypeFlooring',
+    rblWindowsInstalled: 'DoorsInstalled',
+    rblWaterSupplyConnection: 'PipedWaterSupply',
 
-    DoorsWindowsInstalled: 'DoorsInstalled',
-    DoorsWindowsInstalledRemark: 'DoorsWindowsInstalledRemark',
+    rblSanitaryToilet: 'HavingSanitary',
+    txtNoSanitaryToilet: 'NoSanitaryToilet',
 
-    PipedWaterSupplyConnection: 'PipedWaterSupply',
+    rblToiletFunctionalCondition: 'WhetherToiletFunctional',
+    ddlWaterSourceToilet: 'SourceWaterToilet',
+    ddlFundsUsedToilet: 'FundsUsedToilet',
 
-    HasSanitaryToilet: 'HavingSanitary',
-    HasSanitaryToiletRemark: 'HasSanitaryToiletRemark',
+    txtTotalCostConstruction: 'TotalCostConstruction',
+    txtPMAYGAmount: 'AmountPMAYGAssistance',
+    txtOtherAmount: 'AmountOtherAssistance',
+    txtOwnAmount: 'AmountOwnFunds',
 
-    ToiletFunctional: 'WhetherToiletFunctional',
-    ToiletFunctionalRemark: 'ToiletFunctionalRemark',
+    txtIntrestAmount: 'AmountInterestFree',
+    txtPrivateIntrestLoanAmount: 'AmountLoansPrivate',
+    txtBankIntrestLoanAmount: 'AmountLoansBank',
 
-    ToiletWaterSource: 'SourceWaterToilet',
-    ToiletConstructionFunds: 'FundsUsedToilet',
+    txtOutstandingPayment: 'OutstandingPayment',
+    txtOtherSourcesFunds: 'OtherSources',
 
-    TotalCostOfConstruction: 'TotalCostConstruction',
-    PMAYGAssistanceReceivedSoFar: 'AmountPMAYGAssistance',
-    OtherAssistanceReceivedSoFar: 'AmountOtherAssistance',
+    rblLPGProvidedPMUY: 'LPGProvided',
+    rblLPGPlatformConstructed: 'PlatformConstructedLPG',
+    rblLPGConnectionProvided: 'LPGConnectionProvided',
 
-    OwnFundsInvested: 'AmountOwnFunds',
-    InterestFreeBorrowings: 'AmountInterestFree',
-    PrivateLendersLoans: 'AmountLoansPrivate',
-    BankFILoans: 'AmountLoansBank',
-    OutstandingPaymentDue: 'OutstandingPayment',
+    rblElectricityConnectionDDUGJY: 'ElectricityConnectionThroughConvergence',
+    rblElectricityConnectionAfterConstruction: 'ElectricityConnectionProvided',
 
-    OtherSourcesFunds: 'OtherSources',
-    OtherSourcesFundsRemark: 'OtherSourcesFundsRemark',
+    rblWhetherBlockOfficial: 'DistrictLevelOfficial',
+    txtNoWhetherBlockOfficial: 'NoWhetherBlockOfficial',
 
-    LPGProvidedThroughPMUY: 'LPGProvided',
-    LPGStovePlatformConstructed: 'PlatformConstructedLPG',
-    LPGConnectionBeforeOrAfter: 'LPGConnectionBeforeOrAfter',
+    rblInspectionCarriedOut: 'StageInspection',
 
-    ElectricityThroughDDUGJY: 'ElectricityConnectionThroughConvergence',
-    ElectricityConnectionBeforeOrAfter: 'ElectricityConnectionProvided',
+    rblContractorEngaged: 'ContractorEngaged',
+    ddlContractorSelected: 'ContractorSelected',
 
-    OfficialInspectedHouse: 'DistrictLevelOfficial',
-    OfficialInspectedHouseRemark: 'OfficialInspectedHouseRemark',
-    InspectionStage: 'StageInspection',
+    ddlBeneficiaryApproach: 'BeneficiaryApproach',
+    ddlSatisfactionPMAYG: 'SatisfactionPMAYG',
+    cblNotSatisfied: 'ThinksLacking',
 
-    ContractorEngaged: 'ContractorEngaged',
-    ContractorEngagedRemark: 'ContractorEngagedRemark',
-    ContractorSelectedBy: 'ContractorSelected',
+    rbl1stInstallmentReceived: 'InstallmentReceived1',
+    rblHigherSpecifications: 'DueHigherSpecifications',
+    cblHihherTerms: 'TermsHigher',
 
-    GrievanceApproachTo: 'BeneficiaryApproach',
+    rblPMAYGNotSufficient: 'DueFundsGiven',
+    rblFundsReceived: 'FundsReceivedDiverted',
+    rblOtherReasons: 'OtherReasons',
 
-    SatisfiedWithHousingAssistance: 'SatisfactionPMAYG',
-    LackingInAssistance: 'ThinksLacking',
-    LackingInAssistanceRemark: 'LackingInAssistanceRemark',
+    ddlSocialAuditMeeting: 'ParticipatedPMAYG',
+    rblTrainedMason: 'TrainedMason',
 
-    ImprovementInQualityOfLife: 'ImprovementInQualityOfLife',
-    ImprovementInQualityOfLifeRemark: 'ImprovementInQualityOfLifeRemark',
+    rblGovtLandAvailable: 'GovLand',
+    txtApproximateMasurement: 'ApproxMea',
 
-    FirstInstallmentBefore2023StillIncomplete: 'InstallmentReceived1',
-    IncompleteDueToHigherSpecifications: 'DueHigherSpecifications',
-    HigherSpecificationType: 'TermsHigher',
-    IncompleteDueToInsufficientFunds: 'DueFundsGiven',
-    IncompleteDueToFundsDiverted: 'FundsReceivedDiverted',
-    IncompleteDueToOtherReasons: 'OtherReasons',
-
-    ParticipatedInSocialAuditMeeting: 'ParticipatedPMAYG',
-    ParticipatedInSocialAuditMeetingRemark: 'ParticipatedInSocialAuditMeetingRemark',
-
-    AwareOfSocialAuditPurposeAndProcess: 'AwareOfSocialAuditPurposeAndProcess',
-
-    TrainedMasonsAvailable: 'TrainedMason',
-
-    GovtLandAvailable: 'GovLand',
-    GovtLandSizeSqMtr: 'ApproxMea',
-
-    MemberOfSHG: 'MemberOfSHG',
-    WasLandlessBeneficiary: 'WasLandlessBeneficiary',
-    ReceivedLandFromGovt: 'ReceivedLandFromGovt',
-    LandAllottedSqFt: 'LandAllottedSqFt',
-    SatisfiedWithLandProcess: 'SatisfiedWithLandProcess',
+    // Additional payload fields already present in live DB
+    ddlBeneficiaryPurpose: 'BeneficiaryPurpose',
+    rblSHGGroup: 'SHGGroup',
+    rblLandlessBeneficiaries: 'LandlessBeneficiaries',
+    rblReceiveLand: 'ReceiveLand',
+    txtLandAllotted: 'LandAllotted',
+    ddlSatisfiedLand: 'SatisfiedLand',
+    ddlHouseImproved: 'HouseImproved',
+    txtHouseImproved: 'HouseImprovedNo',
 };
 
 exports.saveVillage = makeSaveHandler({
-    mainTable: 'PMAYGVillageMain_MobileAppAnswer',
+    // Original live table
+    mainTable: 'PMAYGVillageMain',
 
     lgdKeys: {
         LGD_State_Code: 'LgdStateCode',
@@ -163,103 +157,115 @@ exports.saveVillage = makeSaveHandler({
     },
 
     mainMap: {
+        // Location
         Lattitude: 'Latitude',
         Latitude: 'Latitude',
         Longitude: 'Longitude',
 
+        // Scheme
         SchemeImplemented: 'SchemeImplemented',
+        rblSchemeImplemented: 'rblSchemeImplemented',
 
         // GP overview
-        TotalPMAYGBeneficiariesInGP: 'TotalBeneficiaries',
-        TotalAwaasPlusApplicantsInGP: 'TotalApplicants',
+        txtTotalBeneficiaries: 'TotalBeneficiaries',
+        txtTotalApplicants: 'TotalApplicants',
 
-        // Selection / PWL
-        PWLFinalized: 'PWLFinalized',
-        PWLFinalizedRemark: 'PWLFinalizedRemark',
+        // SECC / PWL
+        rblSECCVerified: 'SECCVerified',
+        txtNoSECCVerified: 'NoSECCVerified',
 
-        PWLPaintedOnPublicBuildingWall: 'PWLPainted',
-        PWLPaintedOnPublicBuildingWallRemark: 'PWLPaintedOnPublicBuildingWallRemark',
+        rblPWLFinalized: 'PWLFinalized',
+        txtNoPWLFinalized: 'NoPWLFinalized',
 
-        AnnualSelectListPrepared: 'ASLPrepared',
-        AnnualSelectListPreparedRemark: 'AnnualSelectListPreparedRemark',
+        rblPWLPainted: 'PWLPainted',
+        txtNoPWLPainted: 'NoPWLPainted',
 
-        AnnualSelectListPastedOnPublicBuildingWall: 'ASLPasted',
-        AnnualSelectListPastedOnPublicBuildingWallRemark: 'AnnualSelectListPastedOnPublicBuildingWallRemark',
+        // Annual selection list
+        rblASLPrepared: 'ASLPrepared',
+        txtNoASLPrepared: 'NoASLPrepared',
 
-        GrievancesDeletionPriorityReceived: 'AnyGrievancesRelated',
-        GrievancesDeletionPriorityReceivedRemark: 'GrievancesDeletionPriorityReceivedRemark',
-        GrievancesReceived: 'NoGrievancesReceived',
-        GrievancesResolvedByAppellateCommittee: 'NoGrievancesResolved',
+        rblASLPasted: 'ASLPasted',
+        txtNoASLPasted: 'NoASLPasted',
 
-        SanctionAsPerPWLSeniority: 'IsSanctionHouses',
-        SanctionAsPerPWLSeniorityRemark: 'SanctionAsPerPWLSeniorityRemark',
+        // Grievances
+        rblAnyGrievancesRelated: 'AnyGrievancesRelated',
+        txtNoGrievancesReceived: 'NoGrievancesReceived',
+        txtNoGrievancesResolved: 'NoGrievancesResolved',
 
-        GramSabhaResolutionForPWL: 'HasGramSabhaPassed',
-        GramSabhaResolutionForPWLRemark: 'GramSabhaResolutionForPWLRemark',
-        GramSabhaAttendanceRecordsMaintained: 'AttendanceRecords',
+        // Sanction / Gram Sabha
+        rblIsSanctionHouses: 'IsSanctionHouses',
+        txtNoIsSanctionHouses: 'NoIsSanctionHouses',
 
-        GPIdentifiedEligibleHouseholdsNotInPWL: 'PanchayatIdentifiedHouseholds',
-        GPIdentifiedEligibleHouseholdsNotInPWLRemark: 'GPIdentifiedEligibleHouseholdsNotInPWLRemark',
+        rblHasGramSabhaPassed: 'HasGramSabhaPassed',
+        txtNoHasGramSabhaPassed: 'NoHasGramSabhaPassed',
 
-        GramSabhaResolutionMentionsAdditionalHouseholds: 'GramSabhaResolutionMentionsAdditionalHouseholds',
-        GramSabhaResolutionMentionsAdditionalHouseholdsRemark: 'GramSabhaResolutionMentionsAdditionalHouseholdsRemark',
+        rblAttendanceRecords: 'AttendanceRecords',
 
-        // Awaas+
-        EligibleHouseholdsIdentified: 'NoHouseholds',
-        AwaasPlusHouseholdsCaptured: 'NoHouseholdsAwaas',
-        AwaasPlusKutchaHouseholds: 'NoHouseholdRoofWall',
-        AwaasPlusExclusionCriteriaHouseholds: 'NoHouseholdPossess',
+        rblPanchayatIdentifiedHouseholds: 'PanchayatIdentifiedHouseholds',
+        txtNoHouseholds: 'NoHouseholds',
+
+        rblGramSabhaResolution: 'GramSabhaResolution',
+        txtNoGramSabhaResolution: 'NoGramSabhaResolution',
+
+        // Awaas Plus
+        txtNoHouseholdsAwaas: 'NoHouseholdsAwaas',
+        txtNoHouseholdRoofWall: 'NoHouseholdRoofWall',
+        txtNoHouseholdPossess: 'NoHouseholdPossess',
 
         // Physical progress
-        TargetHouses2016To2025: 'TargetHouses2016To2025',
-        SanctionedHouses2016To2025: 'SanctionedHouses2016To2025',
-        TargetHouses2026_27: 'TargetHouses2026_27',
-        SanctionedHouses2026_27: 'SanctionedHouses2026_27',
+        txtYear16_17: 'Year16_17',
+        txtTarget16_17: 'Target16_17',
+        txtSanctioned16_17: 'Sanctioned16_17',
 
-        // Landless
-        IdentifiedLandlessBeneficiariesInPWL: 'NoLandlessBeneficiaries',
-        LandlessBeneficiariesProvidedLand: 'NoLandlessBeneficiariesProvided',
-        LandlessBeneficiariesSanctionedHouse: 'NoLandlessBeneficiariesSanctioned',
+        txtYear23_24: 'Year23_24',
+        txtTarget23_24: 'Target23_24',
+        txtSanctioned23_24: 'Sanctioned23_24',
 
-        // Unwilling and incomplete IAY
-        UnwillingBeneficiaries: 'NoUnwillingBeneficiaries',
-        IncompleteIAYHouses: 'NoIncompleteIAY',
-        IncompleteIAYCompletionTimeLimit: 'NoIncompleteTimeLimit',
+        // Landless beneficiaries
+        txtNoLandlessBeneficiaries: 'NoLandlessBeneficiaries',
+        txtNoLandlessBeneficiariesProvided: 'NoLandlessBeneficiariesProvided',
+        txtNoLandlessBeneficiariesSanctioned: 'NoLandlessBeneficiariesSanctioned',
 
-        // Quality and transparency
-        SocialAuditConducted2025_26: 'SocialAudit',
-        SocialAuditConducted2025_26Remark: 'SocialAuditConducted2025_26Remark',
-        VillagersAwareOfSocialAudit: 'VillagersAwareOfSocialAudit',
-        VillagersAwareOfSocialAuditRemark: 'VillagersAwareOfSocialAuditRemark',
+        // Unwilling / incomplete houses
+        txtNoUnwillingBeneficiaries: 'NoUnwillingBeneficiaries',
+        txtNoIncompleteIAY: 'NoIncompleteIAY',
+        txtNoIncompleteTimeLimit: 'NoIncompleteTimeLimit',
 
-        MasonsTrainedInGP: 'NoMasonsTrained',
-        MasonsCertifiedInGP: 'NoMasonsCertified',
+        // Social audit
+        rblSocialAudit: 'SocialAudit',
+        txtNoSocialAudit: 'NoSocialAudit',
 
-        TrainedMasonsLinkedToBeneficiaries: 'TrainedCertifiedMasons',
-        TrainedMasonsLinkedToBeneficiariesRemark: 'TrainedMasonsLinkedToBeneficiariesRemark',
+        // Masons
+        txtNoMasonsTrained: 'NoMasonsTrained',
+        txtNoMasonsCertified: 'NoMasonsCertified',
+        rblTrainedCertifiedMasons: 'TrainedCertifiedMasons',
+        txtNoTrainedCertifiedMasons: 'NoTrainedCertifiedMasons',
 
-        BeneficiarySensitizationDone: 'BeneficiariesSensitization',
-        BeneficiarySensitizationDoneRemark: 'BeneficiarySensitizationDoneRemark',
+        // Beneficiary sensitization
+        rblBeneficiariesSensitization: 'BeneficiariesSensitization',
+        txtNoBeneficiariesSensitization: 'NoBeneficiariesSensitization',
 
-        HouseDesignTypologiesProvided: 'BouquetHouse',
-        HouseDesignTypologiesProvidedRemark: 'HouseDesignTypologiesProvidedRemark',
+        // House design
+        rblBouquetHouse: 'BouquetHouse',
+        txtNoBouquetHouse: 'NoBouquetHouse',
 
-        ContractorInvolvementObserved: 'InvolvementContractor',
-        ContractorInvolvementObservedRemark: 'ContractorInvolvementObservedRemark',
+        // Contractor
+        rblInvolvementContractor: 'InvolvementContractor',
+        txtYesInvolvementContractor: 'YesInvolvementContractor',
 
         // Convergence
-        HousesCompleted: 'NoHousesCompleted',
-        ConvergenceVBGRAMGMNREGA: 'AssistanceMGNREGA',
-        ConvergenceSBMG: 'AssistanceSBM',
-        ConvergenceUjjwalaLPG: 'AssistanceUJJWALA',
-        ConvergenceSaubhagyaElectricity: 'AssistanceSAUBHAGYA',
-        ConvergenceOtherAssistance: 'OtherAssistance',
+        txtNoHousesCompleted: 'NoHousesCompleted',
+        txtAssistanceMGNREGA: 'AssistanceMGNREGA',
+        txtAssistanceSBM: 'AssistanceSBM',
+        txtAssistanceUJJWALA: 'AssistanceUJJWALA',
+        txtAssistanceSAUBHAGYA: 'AssistanceSAUBHAGYA',
+        txtOtherAssistance: 'OtherAssistance',
     },
 
     children: [
         {
             key: 'BeneficiaryDetails',
-            table: 'PMAYGVillageBeneficiary_MobileAppAnswer',
+            table: 'PMAYGVillageBeneficiary',
             fk: 'PMAYGSNo',
             map: beneficiaryMap,
             skip: [

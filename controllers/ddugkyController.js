@@ -1,6 +1,6 @@
 const { sql, poolPromise } = require('../db');
 
-const MAIN_TABLE = 'DDUGKYMain_MobileAppAnswer';
+const MAIN_TABLE = 'DDUGKYMain';
 const KEY_COLS = ['Phase', 'Scheme', 'FinancialYear', 'LGD_State_Code', 'LGD_District_Code', 'CentreName'];
 const INT_COLS = ['LGD_State_Code', 'LGD_District_Code'];
 
@@ -102,20 +102,20 @@ const buildMain = (b, req) => ({
 
 // ---------- child tables config ----------
 const CHILDREN = [
-  { key: 'OutsourcedItems', table: 'DDUGKYItem_MobileAppAnswer', map: (r) => ({
+  { key: 'OutsourcedItems', table: 'DDUGKYItem', map: (r) => ({
       Item: str(r.ItemName), ItemYesNo: str(r.Available), NameAgency: str(r.NameOfAgency) }) },
-  { key: 'InfraDetails', table: 'DDUGKYInfrastructure_MobileAppAnswer', map: (r) => ({
+  { key: 'InfraDetails', table: 'DDUGKYInfrastructure', map: (r) => ({
       Items: str(r.ItemName), ReportedBy: str(r.ReportedBy),
       VerifiedBy: str(r.VerifiedBy), Discrepancy: str(r.Discrepancy) }) },
-  { key: 'AttendanceCheck', table: 'DDUGKYAttendanceCheck_MobileAppAnswer', map: (r) => ({
+  { key: 'AttendanceCheck', table: 'DDUGKYAttendanceCheck', map: (r) => ({
       AttendanceName: str(r.ItemName), ...series(r.Value, 6) }) },
-  { key: 'TrainingQuality', table: 'DDUGKYQualityTraining_MobileAppAnswer', map: (r) => ({
+  { key: 'TrainingQuality', table: 'DDUGKYQualityTraining', map: (r) => ({
       TrainingName: str(r.ItemName), ...series(r.Value, 5) }) },
-  { key: 'PlacementQuality', table: 'DDUGKYQualityPlacement_MobileAppAnswer', map: (r) => ({
+  { key: 'PlacementQuality', table: 'DDUGKYQualityPlacement', map: (r) => ({
       QualityName: str(r.ItemName), ...series(r.Value, 5) }) },
-  { key: 'TrainerAttendance', table: 'DDUGKYTrainersAttendance_MobileAppAnswer', map: (r) => ({
+  { key: 'TrainerAttendance', table: 'DDUGKYTrainersAttendance', map: (r) => ({
       Attendance: str(r.ItemName), ...series(r.Value, 5) }) },
-  { key: 'TrainingCentreDetails', table: 'DDUGKYTrainingCentre_MobileAppAnswer', map: (r) => ({
+  { key: 'TrainingCentreDetails', table: 'DDUGKYTrainingCentre', map: (r) => ({
       NameTrade: str(r.NameTrade), NoCandidates: str(r.NoCandidates),
       TrainingScheduled: str(r.TrainingScheduled), NoTrainees: str(r.NoTrainees) }) },
 ];

@@ -3,8 +3,17 @@ const { sql, poolPromise } = require('../db');
 const { str, currentFY, getColumns, sendError } = require('./dbHelpers');
 
 const RESERVED = new Set([
-    'SNo', 'IP', 'Created_By', 'Created_On',
-    'Updated_By', 'Updated_On', 'SaveAsDraft',
+    'SNo',
+    'IP',
+    'Created_By',
+    'Created_On',
+    'Updated_By',
+    'Updated_On',
+    'CreatedBy',
+    'CreatedOn',
+    'UpdatedBy',
+    'UpdatedOn',
+    'SaveAsDraft',
 ]);
 
 const META_FIELDS = new Set([
@@ -17,6 +26,8 @@ const META_FIELDS = new Set([
     'MaterialDetailsCount',
     'BeneficiaryDetailsCount',
     'BeneficiaryNo',
+    'SHGMemberDetailsCount',
+    'VODetailsCount',
 ]);
 
 const blank = (v) =>
@@ -88,7 +99,9 @@ const pickFields = (cols, obj, options = {}) => {
         const column = cols.get(target);
 
         if (!column) {
-            ignored.push(`${prefix}${source} -> ${target} (target column missing)`);
+            errors.push(
+                `${prefix}${source} -> ${target}: database column does not exist`
+            );
             continue;
         }
 
@@ -114,6 +127,18 @@ const addInputs = (request, fields) => {
 
 exports.makeSaveHandler = (cfg) => async (req, res) => {
     const body = req.body;
+
+    // Default audit columns: existing PMAYG tables
+    // DAY-NRLM can override these through cfg.audit
+    const audit = {
+        ip: 'IP',
+        createdBy: 'Created_By',
+        createdOn: 'Created_On',
+        updatedBy: 'Updated_By',
+        updatedOn: 'Updated_On',
+        saveAsDraft: 'SaveAsDraft',
+        ...(cfg.audit || {}),
+    };
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return res.status(400).json({
@@ -256,6 +281,8 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
                     'BeneficiaryDetailsCount',
                     'MaterialItemNo',
                     'MaterialDetailsCount',
+                    'SHGMemberDetailsCount',
+                    'VODetailsCount',
                 ]);
 
                 for (const key of Object.keys(item)) {
@@ -310,19 +337,18 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
                 .map((c) => `[${c}] = @${c}`);
 
             sets.push(
-                '[IP] = @IP',
-                '[SaveAsDraft] = @SaveAsDraft',
-                '[Updated_By] = @Updated_By',
-                '[Updated_On] = GETDATE()'
+                `[${audit.ip}] = @auditIP`,
+                `[${audit.saveAsDraft}] = @auditSaveAsDraft`,
+                `[${audit.updatedBy}] = @auditUpdatedBy`,
+                `[${audit.updatedOn}] = GETDATE()`
             );
-
             const update = new sql.Request(transaction);
             addInputs(update, mainResult.fields);
 
             update.input('SNo', sql.Int, mainSNo);
-            update.input('IP', sql.NVarChar(100), str(req.ip));
-            update.input('SaveAsDraft', sql.Bit, draft);
-            update.input('Updated_By', sql.NVarChar(100), createdBy);
+            update.input('auditIP', sql.NVarChar(100), str(req.ip));
+            update.input('auditSaveAsDraft', sql.Bit, draft);
+            update.input('auditUpdatedBy', sql.NVarChar(100), createdBy);
 
             await update.query(`
                 UPDATE dbo.${cfg.mainTable}
@@ -335,24 +361,30 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             const insert = new sql.Request(transaction);
 
             addInputs(insert, fields);
-            insert.input('IP', sql.NVarChar(100), str(req.ip));
-            insert.input('SaveAsDraft', sql.Bit, draft);
-            insert.input('Created_By', sql.NVarChar(100), createdBy);
+            insert.input('auditIP', sql.NVarChar(100), str(req.ip));
+            insert.input('auditSaveAsDraft', sql.Bit, draft);
+            insert.input('auditCreatedBy', sql.NVarChar(100), createdBy);
 
             const result = await insert.query(`
                 INSERT INTO dbo.${cfg.mainTable}
                 (
                     ${[
-                        ...columns.map((c) => `[${c}]`),
-                        '[IP]', '[SaveAsDraft]', '[Created_By]', '[Created_On]'
-                    ].join(', ')}
+                    ...columns.map((c) => `[${c}]`),
+                    `[${audit.ip}]`,
+                    `[${audit.saveAsDraft}]`,
+                    `[${audit.createdBy}]`,
+                    `[${audit.createdOn}]`
+                ].join(', ')}
                 )
                 VALUES
                 (
                     ${[
-                        ...columns.map((c) => `@${c}`),
-                        '@IP', '@SaveAsDraft', '@Created_By', 'GETDATE()'
-                    ].join(', ')}
+                    ...columns.map((c) => `@${c}`),
+                    '@auditIP',
+                    '@auditSaveAsDraft',
+                    '@auditCreatedBy',
+                    'GETDATE()'
+                ].join(', ')}
                 );
 
                 SELECT CAST(SCOPE_IDENTITY() AS INT) AS SNo;
@@ -377,24 +409,25 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
 
                 addInputs(insert, fields);
                 insert.input('fk', sql.Int, mainSNo);
-                insert.input('Created_By', sql.NVarChar(100), createdBy);
+                insert.input('auditCreatedBy', sql.NVarChar(100), createdBy);
 
                 await insert.query(`
                     INSERT INTO dbo.${child.table}
                     (
                         ${[
-                            `[${child.fk}]`,
-                            ...columns.map((c) => `[${c}]`),
-                            '[Created_By]', '[Created_On]'
-                        ].join(', ')}
+                        `[${child.fk}]`,
+                        ...columns.map((c) => `[${c}]`),
+                        `[${audit.createdBy}]`,
+                        `[${audit.createdOn}]`
+                    ].join(', ')}
                     )
                     VALUES
                     (
                         ${[
-                            '@fk',
-                            ...columns.map((c) => `@${c}`),
-                            '@Created_By', 'GETDATE()'
-                        ].join(', ')}
+                        '@fk',
+                        ...columns.map((c) => `@${c}`),
+                        '@auditCreatedBy', 'GETDATE()'
+                    ].join(', ')}
                     )
                 `);
             }
@@ -414,7 +447,7 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
     } catch (error) {
         try {
             if (transaction) await transaction.rollback();
-        } catch (_) {}
+        } catch (_) { }
 
         console.error(`${cfg.mainTable} save failed:`, error);
         return sendError(res, error);
