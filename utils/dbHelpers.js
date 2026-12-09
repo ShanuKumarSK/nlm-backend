@@ -13,8 +13,6 @@ const currentFY = () => {
     return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
 };
 
-console.log(currentFY());
-
 // Table ke columns DB se padhta hai (ek baar, phir cache)
 const colCache = new Map();
 const getColumns = async (pool, table) => {

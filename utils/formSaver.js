@@ -164,15 +164,19 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
 
     const keyFields = {
         Phase: {
-            value: str(body.Phase) || str(body.ProductType),
+            value: 'PhaseI',
             type: sql.NVarChar(100),
         },
         Scheme: {
             value: str(body.Scheme),
             type: sql.NVarChar(100),
         },
+        // FinancialYear: {
+        //     value: str(body.FinancialYear, 10) || currentFY(),
+        //     type: sql.NVarChar(10),
+        // }, 
         FinancialYear: {
-            value: str(body.FinancialYear, 10) || currentFY(),
+            value: String(new Date().getFullYear()),
             type: sql.NVarChar(10),
         },
     };
@@ -215,6 +219,25 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             ]),
         });
 
+        if (Object.prototype.hasOwnProperty.call(body, 'DeviceType')) {
+            const deviceColumn = mainColumns.get('DeviceType');
+
+            if (!deviceColumn) {
+                errors.push('DeviceType: database column does not exist');
+            } else {
+                const result = convert('DeviceType', body.DeviceType, deviceColumn);
+
+                if (result.error) {
+                    errors.push(result.error);
+                } else {
+                    mainResult.fields.DeviceType = {
+                        value: result.value,
+                        type: sqlType(deviceColumn),
+                    };
+                }
+            }
+        }
+
         const ignored = new Set(mainResult.ignored);
         errors.push(...mainResult.errors);
 
@@ -222,6 +245,7 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             ...META_FIELDS,
             'SaveAsDraft',
             'Phase',
+            'DeviceType',
             'FinancialYear',
             'Scheme',
             ...keyColumns,
