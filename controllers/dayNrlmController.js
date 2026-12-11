@@ -10,6 +10,10 @@ const mainMap = {
     SchemeImplemented: 'SchemeImplemented',
     rblSchemeImplemented: 'rblSchemeImplemented',
 
+    // Work details
+    WorkCode: 'WorkCode',
+    WorkName: 'WorkName',
+
     // SHG details
     txtNewSHGs: 'NewSHGs',
     txtPreNRLMSHGs: 'PreNRLMSHGs',
@@ -169,6 +173,7 @@ const voDetailsMap = {
 
 exports.saveDAYNRLM = makeSaveHandler({
     mainTable: 'DAYNRLMMain',
+    imageFolder: 'DAYNRLM',
 
     lgdKeys: {
         LGD_State_Code: 'LgdStateCode',

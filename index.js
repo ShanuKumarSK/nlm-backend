@@ -22,7 +22,7 @@ app.use(cors({
   maxAge: 86400,
 }));
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 
 // Test route
 app.get('/', (req, res) => res.send('API running'));

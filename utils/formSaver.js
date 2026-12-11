@@ -1,6 +1,8 @@
 
 const { sql, poolPromise } = require('../db');
 const { str, currentFY, getColumns, sendError } = require('./dbHelpers');
+const { savePhotos } = require('./imageUpload');
+const fs = require('fs/promises');
 
 const RESERVED = new Set([
     'SNo',
@@ -151,8 +153,9 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
 
     if (blank(body.UserCode)) errors.push('UserCode is required');
     if (blank(body.Scheme)) errors.push('Scheme is required');
+    if (blank(body.WorkCode)) errors.push('WorkCode is required');
     if (blank(body.Phase) && blank(body.ProductType)) {
-        errors.push('Phase or ProductType is required');
+        errors.push('UserCode, Scheme,Phase or ProductType is required');
     }
 
     for (const child of cfg.children || []) {
@@ -205,6 +208,7 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
     const draft = asBool(body.SaveAsDraft) ? 1 : 0;
 
     let transaction;
+    let uploadedFiles = [];
 
     try {
         const pool = await poolPromise;
@@ -215,6 +219,8 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             skip: new Set([
                 ...keyColumns,
                 'UserCode',
+                'Photo1',
+                'Photo2',
                 ...(cfg.skip || []),
             ]),
         });
@@ -248,6 +254,8 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             'DeviceType',
             'FinancialYear',
             'Scheme',
+            'Photo1',
+            'Photo2',
             ...keyColumns,
             ...Object.values(cfg.lgdKeys),
             ...Object.keys(cfg.mainMap || {}),
@@ -339,93 +347,190 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             });
         }
 
+        // Ensure photo URL columns exist before uploading files.
+        for (const field of ['Photo1', 'Photo2']) {
+            if (!mainColumns.has(field)) {
+                errors.push(`${field}: database column does not exist`);
+            }
+        }
+
+        if (errors.length) {
+            return res.status(400).json({
+                success: false,
+                errors,
+                unmappedFields: [...ignored],
+            });
+        }
+
+        // Start transaction before duplicate check.
+        // UPDLOCK + HOLDLOCK prevents simultaneous duplicate submissions.
         transaction = new sql.Transaction(pool);
         await transaction.begin();
 
-        const find = new sql.Request(transaction);
-        addInputs(find, keyFields);
+        const duplicateRequest = new sql.Request(transaction);
 
-        const found = await find.query(`
-            SELECT SNo
+        duplicateRequest.input(
+            'UserCode',
+            sql.NVarChar(100),
+            createdBy
+        );
+
+        duplicateRequest.input(
+            'WorkCode',
+            sql.NVarChar(100),
+            str(body.WorkCode)
+        );
+
+        const duplicateConditions = [
+            `[${audit.createdBy}] = @UserCode`,
+            '[WorkCode] = @WorkCode',
+        ];
+
+        for (const [column, source] of Object.entries(cfg.lgdKeys)) {
+            duplicateRequest.input(
+                `duplicate_${column}`,
+                sql.Int,
+                Number(body[source])
+            );
+
+            duplicateConditions.push(
+                `[${column}] = @duplicate_${column}`
+            );
+        }
+
+        const duplicateResult = await duplicateRequest.query(`
+            DECLARE @IndiaNow DATETIME2 =
+                CONVERT(
+                    DATETIME2,
+                    SYSDATETIMEOFFSET() AT TIME ZONE 'India Standard Time'
+                );
+
+            DECLARE @IndiaStart DATETIME2 =
+                CONVERT(DATE, @IndiaNow);
+
+            DECLARE @IndiaEnd DATETIME2 =
+                DATEADD(DAY, 1, @IndiaStart);
+
+            SELECT TOP 1 SNo
             FROM dbo.${cfg.mainTable} WITH (UPDLOCK, HOLDLOCK)
-            WHERE ${keyColumns.map((c) => `[${c}] = @${c}`).join(' AND ')}
+            WHERE
+                ${duplicateConditions.join(' AND ')}
+                AND [${audit.createdOn}] >= @IndiaStart
+                AND [${audit.createdOn}] < @IndiaEnd;
         `);
 
-        const isUpdate = found.recordset.length > 0;
-        let mainSNo;
+        if (duplicateResult.recordset.length > 0) {
+            await transaction.rollback();
+            transaction = null;
 
-        if (isUpdate) {
-            mainSNo = found.recordset[0].SNo;
+            return res.status(409).json({
+                success: false,
+                message: 'You have already submitted data for this WorkCode at this location today.',
+                code: 'DUPLICATE_WORK_UPLOAD',
+            });
+        }
 
-            const sets = Object.keys(mainResult.fields)
-                .map((c) => `[${c}] = @${c}`);
+        let photoResult;
 
-            sets.push(
-                `[${audit.ip}] = @auditIP`,
-                `[${audit.saveAsDraft}] = @auditSaveAsDraft`,
-                `[${audit.updatedBy}] = @auditUpdatedBy`,
-                `[${audit.updatedOn}] = GETDATE()`
+        try {
+            photoResult = await savePhotos({
+                body,
+                folder: cfg.imageFolder,
+            });
+
+            uploadedFiles = photoResult.savedFiles;
+
+            for (const [field, url] of Object.entries(photoResult.fields)) {
+                const column = mainColumns.get(field);
+                const converted = convert(field, url, column);
+
+                if (converted.error) {
+                    errors.push(converted.error);
+                    continue;
+                }
+
+                mainResult.fields[field] = {
+                    value: converted.value,
+                    type: sqlType(column),
+                };
+            }
+        } catch (imageError) {
+            console.error('Image upload failed:', imageError);
+
+            try {
+                if (transaction) {
+                    await transaction.rollback();
+                    transaction = null;
+                }
+            } catch (_) { }
+
+            return res.status(400).json({
+                success: false,
+                error: imageError.message,
+            });
+        }
+
+        if (errors.length) {
+            try {
+                if (transaction) {
+                    await transaction.rollback();
+                    transaction = null;
+                }
+            } catch (_) { }
+
+            await Promise.all(
+                uploadedFiles.map((file) => fs.unlink(file).catch(() => { }))
             );
-            const update = new sql.Request(transaction);
-            addInputs(update, mainResult.fields);
 
-            update.input('SNo', sql.Int, mainSNo);
-            update.input('auditIP', sql.NVarChar(100), str(req.ip));
-            update.input('auditSaveAsDraft', sql.Bit, draft);
-            update.input('auditUpdatedBy', sql.NVarChar(100), createdBy);
+            uploadedFiles = [];
 
-            await update.query(`
-                UPDATE dbo.${cfg.mainTable}
-                SET ${sets.join(', ')}
-                WHERE SNo = @SNo
-            `);
-        } else {
-            const fields = { ...keyFields, ...mainResult.fields };
-            const columns = Object.keys(fields);
-            const insert = new sql.Request(transaction);
+            return res.status(400).json({
+                success: false,
+                errors,
+                unmappedFields: [...ignored],
+            });
+        }
 
-            addInputs(insert, fields);
-            insert.input('auditIP', sql.NVarChar(100), str(req.ip));
-            insert.input('auditSaveAsDraft', sql.Bit, draft);
-            insert.input('auditCreatedBy', sql.NVarChar(100), createdBy);
+        const fields = { ...keyFields, ...mainResult.fields };
+        const columns = Object.keys(fields);
 
-            const result = await insert.query(`
+        const insert = new sql.Request(transaction);
+
+        addInputs(insert, fields);
+
+        insert.input('auditIP', sql.NVarChar(100), str(req.ip));
+        insert.input('auditSaveAsDraft', sql.Bit, draft);
+        insert.input('auditCreatedBy', sql.NVarChar(100), createdBy);
+
+        const result = await insert.query(`
                 INSERT INTO dbo.${cfg.mainTable}
                 (
                     ${[
-                    ...columns.map((c) => `[${c}]`),
-                    `[${audit.ip}]`,
-                    `[${audit.saveAsDraft}]`,
-                    `[${audit.createdBy}]`,
-                    `[${audit.createdOn}]`
-                ].join(', ')}
+                ...columns.map((c) => `[${c}]`),
+                `[${audit.ip}]`,
+                `[${audit.saveAsDraft}]`,
+                `[${audit.createdBy}]`,
+                `[${audit.createdOn}]`
+            ].join(', ')}
                 )
                 VALUES
                 (
                     ${[
-                    ...columns.map((c) => `@${c}`),
-                    '@auditIP',
-                    '@auditSaveAsDraft',
-                    '@auditCreatedBy',
-                    'GETDATE()'
-                ].join(', ')}
+                ...columns.map((c) => `@${c}`),
+                '@auditIP',
+                '@auditSaveAsDraft',
+                '@auditCreatedBy',
+                `CONVERT(DATETIME2,
+                            SYSDATETIMEOFFSET() AT TIME ZONE 'India Standard Time')`
+            ].join(', ')}
                 );
 
                 SELECT CAST(SCOPE_IDENTITY() AS INT) AS SNo;
             `);
 
-            mainSNo = result.recordset[0].SNo;
-        }
+        const mainSNo = result.recordset[0].SNo;
 
         for (const { child, rows } of childPlans) {
-            if (isUpdate) {
-                await new sql.Request(transaction)
-                    .input('id', sql.Int, mainSNo)
-                    .query(`
-                        DELETE FROM dbo.${child.table}
-                        WHERE [${child.fk}] = @id
-                    `);
-            }
 
             for (const fields of rows) {
                 const columns = Object.keys(fields);
@@ -450,28 +555,37 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
                         ${[
                         '@fk',
                         ...columns.map((c) => `@${c}`),
-                        '@auditCreatedBy', 'GETDATE()'
+                        '@auditCreatedBy',
+                        `CONVERT(DATETIME2,
+                            SYSDATETIMEOFFSET() AT TIME ZONE 'India Standard Time')`
                     ].join(', ')}
                     )
                 `);
             }
         }
-
         await transaction.commit();
+
+        // Successful commit: never clean up these files.
+        uploadedFiles = [];
 
         const response = {
             success: true,
-            message: isUpdate ? 'Updated successfully' : 'Saved successfully',
+            message: 'Saved successfully',
             SNo: mainSNo,
         };
 
-        if (ignored.size) response.unmappedFields = [...ignored];
+        if (ignored.size) {
+            response.unmappedFields = [...ignored];
+        }
 
-        return res.status(isUpdate ? 200 : 201).json(response);
+        return res.status(201).json(response);
     } catch (error) {
         try {
             if (transaction) await transaction.rollback();
         } catch (_) { }
+        await Promise.all(
+            uploadedFiles.map((file) => fs.unlink(file).catch(() => { }))
+        );
 
         console.error(`${cfg.mainTable} save failed:`, error);
         return sendError(res, error);

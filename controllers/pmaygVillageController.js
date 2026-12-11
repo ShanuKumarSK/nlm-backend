@@ -147,6 +147,7 @@ const beneficiaryMap = {
 exports.saveVillage = makeSaveHandler({
     // Original live table
     mainTable: 'PMAYGVillageMain',
+    imageFolder: 'PMAYG',
 
     lgdKeys: {
         LGD_State_Code: 'LgdStateCode',
@@ -165,6 +166,10 @@ exports.saveVillage = makeSaveHandler({
         // Scheme
         SchemeImplemented: 'SchemeImplemented',
         rblSchemeImplemented: 'rblSchemeImplemented',
+
+        // Work details
+        WorkCode: 'WorkCode',
+        WorkName: 'WorkName',
 
         // GP overview
         txtTotalBeneficiaries: 'TotalBeneficiaries',

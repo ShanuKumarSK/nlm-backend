@@ -152,6 +152,7 @@ const buildConvergenceRows = (body) =>
 
 exports.saveDistrict = makeSaveHandler({
     mainTable: 'PMAYGMain',
+    imageFolder: 'PMAYG',
 
     lgdKeys: {
         LGD_State_Code: 'LgdStateCode',
@@ -166,6 +167,10 @@ exports.saveDistrict = makeSaveHandler({
 
         // Scheme
         SchemeImplemented: 'SchemeImplemented',
+
+        // Work details
+        WorkCode: 'WorkCode',
+        WorkName: 'WorkName',
 
         // Physical progress
         TargetHouses2016To2025: 'TargetHouses2016To2025',
