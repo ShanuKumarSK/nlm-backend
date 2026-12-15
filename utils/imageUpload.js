@@ -152,8 +152,10 @@ exports.savePhotos = async ({ body, folder }) => {
             const baseUrl = publicBaseUrl.replace(/\/+$/, '');
             const imagePath = publicImagePath.replace(/^\/+|\/+$/g, '');
 
-            result[fieldName] =
-                `${baseUrl}/${imagePath}/${folder}/${fileName}`;
+            const dbFieldName =
+                fieldName === 'Photo1' ? 'PhotoPath1' : 'PhotoPath2';
+
+            result[dbFieldName] = `${baseUrl}/${imagePath}/${folder}/${fileName}`;
         }
 
         return {
@@ -163,7 +165,7 @@ exports.savePhotos = async ({ body, folder }) => {
     } catch (error) {
         // Delete only newly uploaded files if upload fails.
         await Promise.all(
-            savedFiles.map((file) => fs.unlink(file).catch(() => {}))
+            savedFiles.map((file) => fs.unlink(file).catch(() => { }))
         );
 
         throw error;

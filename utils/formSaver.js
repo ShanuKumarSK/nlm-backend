@@ -41,8 +41,12 @@ const asBool = (v) =>
 const sqlType = (c) => {
     if (c.type === 'int') return sql.Int;
     if (c.type === 'bit') return sql.Bit;
+    if (c.type === 'date') return sql.Date;
     if (c.type === 'decimal' || c.type === 'numeric') {
-        return sql.Decimal(18, 7);
+        return sql.Decimal(
+            c.precision || 18,
+            c.scale ?? 2
+        );
     }
     if (c.type === 'float') return sql.Float;
     return c.len === -1 ? sql.NVarChar(sql.MAX) : sql.NVarChar(c.len);
@@ -75,6 +79,25 @@ const convert = (name, raw, c) => {
 
     if (c.len !== -1 && value.length > c.len) {
         return { error: `${name} is too long (max ${c.len} characters)` };
+    }
+
+    if (c.type === 'date') {
+        const value = String(raw).trim();
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return { error: `${name} must be in YYYY-MM-DD format` };
+        }
+
+        const date = new Date(`${value}T00:00:00.000Z`);
+
+        if (
+            Number.isNaN(date.getTime()) ||
+            date.toISOString().slice(0, 10) !== value
+        ) {
+            return { error: `${name} is not a valid date` };
+        }
+
+        return { value };
     }
 
     return { value };
@@ -347,8 +370,8 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
             });
         }
 
-        // Ensure photo URL columns exist before uploading files.
-        for (const field of ['Photo1', 'Photo2']) {
+        // Ensure mapped photo URL columns exist before uploading files.
+        for (const field of ['PhotoPath1', 'PhotoPath2']) {
             if (!mainColumns.has(field)) {
                 errors.push(`${field}: database column does not exist`);
             }
@@ -442,6 +465,12 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
 
             for (const [field, url] of Object.entries(photoResult.fields)) {
                 const column = mainColumns.get(field);
+
+                if (!column) {
+                    errors.push(`${field}: database column does not exist`);
+                    continue;
+                }
+
                 const converted = convert(field, url, column);
 
                 if (converted.error) {

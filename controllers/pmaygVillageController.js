@@ -142,6 +142,13 @@ const beneficiaryMap = {
     ddlSatisfiedLand: 'SatisfiedLand',
     ddlHouseImproved: 'HouseImproved',
     txtHouseImproved: 'HouseImprovedNo',
+
+    // New PMAY-G beneficiary fields
+    txtToiletBeneficiaries: 'ToiletBeneficiaries',
+    rblBeneficiariesLinkedSHG: 'BeneficiariesLinkedSHG',
+    txtVBGRAMGMNREGAWages: 'VBGRAMGMNREGAWages',
+    rblRampProvidedDivyangjan: 'RampProvidedDivyangjan',
+    txtAdditionalFinancialAssistanceRamp: 'AdditionalFinancialAssistanceRamp',
 };
 
 exports.saveVillage = makeSaveHandler({
