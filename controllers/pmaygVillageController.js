@@ -149,6 +149,10 @@ const beneficiaryMap = {
     txtVBGRAMGMNREGAWages: 'VBGRAMGMNREGAWages',
     rblRampProvidedDivyangjan: 'RampProvidedDivyangjan',
     txtAdditionalFinancialAssistanceRamp: 'AdditionalFinancialAssistanceRamp',
+
+    txtNoWindowsInstalled: 'NoDoorsInstalled',
+    txtNoToiletFunctionalCondition: 'NoToiletFunctional',
+    txtNoSocialAuditMeeting: 'NoParticipatedPMAYG',
 };
 
 exports.saveVillage = makeSaveHandler({
@@ -272,6 +276,8 @@ exports.saveVillage = makeSaveHandler({
         txtAssistanceUJJWALA: 'AssistanceUJJWALA',
         txtAssistanceSAUBHAGYA: 'AssistanceSAUBHAGYA',
         txtOtherAssistance: 'OtherAssistance',
+        IPAdress: 'IP',
+
     },
 
     children: [

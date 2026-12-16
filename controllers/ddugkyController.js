@@ -702,10 +702,7 @@ const validate = (b) => {
     'LgdStateCode',
     'LgdDistrictCode',
     'UserCode',
-    'TrainingCentreName',
-    'Phase',
     'Scheme',
-    'WorkCode',
   ].forEach((key) => {
     if (
       b[key] === undefined ||

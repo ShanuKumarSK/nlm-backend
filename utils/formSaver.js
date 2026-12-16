@@ -77,15 +77,23 @@ const convert = (name, raw, c) => {
 
     const value = String(raw).trim();
 
-    if (c.len !== -1 && value.length > c.len) {
-        return { error: `${name} is too long (max ${c.len} characters)` };
-    }
-
+    // DATE validation
     if (c.type === 'date') {
-        const value = String(raw).trim();
+        const input = String(raw).trim();
 
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            return { error: `${name} must be in YYYY-MM-DD format` };
+        let value;
+
+        // DD/MM/YYYY
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(input)) {
+            const [dd, mm, yyyy] = input.split('/');
+            value = `${yyyy}-${mm}-${dd}`;
+        }
+        // YYYY-MM-DD
+        else if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {
+            value = input;
+        }
+        else {
+            return { error: `${name} must be in DD/MM/YYYY or YYYY-MM-DD format` };
         }
 
         const date = new Date(`${value}T00:00:00.000Z`);
@@ -98,6 +106,11 @@ const convert = (name, raw, c) => {
         }
 
         return { value };
+    }
+
+    // Length validation for string columns
+    if (c.len != null && c.len !== -1 && value.length > c.len) {
+        return { error: `${name} is too long (max ${c.len} characters)` };
     }
 
     return { value };
@@ -150,6 +163,38 @@ const addInputs = (request, fields) => {
     });
 };
 
+const farmInterventionMap = {
+    Goatery: 'txtGoatery',
+    Fisheries: 'txtFisheries',
+    Poultry: 'txtPoultry',
+    Horticulture: 'txtHorticulture',
+    'Sustainable Agriculture Practices': 'txtSustainableAgriculturePractices',
+    'Producer Groups': 'txtProducerGroups',
+    'Integrated Farming Cluster': 'txtIntegratedFarmingCluster',
+    'Livestock Development': 'txtLivestockDevelopment',
+    Dairy: 'txtDairy',
+    'Irrigation Support': 'txtIrrigationSupport',
+    Vermicomposting: 'txtVermicomposting',
+    'Agriculture Allied Livelihoods': 'txtAgricultureAlliedLivelihoods',
+    'Kitchen garden/Nutri-garden': 'txtKitchenGardenNutriGarden',
+};
+
+const transformFarmInterventions = (body) => {
+    const selected = String(body.chkFarmInterventions || '')
+        .split(',')
+        .map(value => value.trim().toLowerCase());
+
+    for (const [label, sourceKey] of Object.entries(farmInterventionMap)) {
+        const isSelected = selected.includes(label.toLowerCase());
+
+        body[sourceKey] = isSelected
+            ? (sourceKey === 'txtKitchenGardenNutriGarden' ? 1 : 'Yes')
+            : null;
+    }
+
+    delete body.chkFarmInterventions;
+};
+
 exports.makeSaveHandler = (cfg) => async (req, res) => {
     const body = req.body;
 
@@ -172,14 +217,14 @@ exports.makeSaveHandler = (cfg) => async (req, res) => {
         });
     }
 
+
+    if (cfg.mainTable === 'DAYNRLMMain') {
+        transformFarmInterventions(body);
+    }
     const errors = [];
 
     if (blank(body.UserCode)) errors.push('UserCode is required');
     if (blank(body.Scheme)) errors.push('Scheme is required');
-    if (blank(body.WorkCode)) errors.push('WorkCode is required');
-    if (blank(body.Phase) && blank(body.ProductType)) {
-        errors.push('UserCode, Scheme,Phase or ProductType is required');
-    }
 
     for (const child of cfg.children || []) {
         if (child.key && body[child.key] !== undefined &&

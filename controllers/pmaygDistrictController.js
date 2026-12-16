@@ -77,12 +77,22 @@ const buildTrainingRows = (body) =>
         [
             {
                 key: 'TrainingsConducted',
-                label: 'Number of training conducted',
+                label: 'Number of trainings conducted',
                 columnPrefix: 'Training',
             },
             {
                 key: 'PeopleTrained',
-                label: 'Number of people trained',
+                label: 'How many masons trained and certified',
+                columnPrefix: 'Training',
+            },
+            {
+                key: 'DetailsMasonsDisplayed',
+                label: 'Are details of trained masons publicly displayed or maintained in a registry to facilitate labour support',
+                columnPrefix: 'Training',
+            },
+            {
+                key: 'HouseConstructed',
+                label: 'How many house constructed for disabled/old aged beneficiaries by trained mason',
                 columnPrefix: 'Training',
             },
         ],
@@ -95,7 +105,7 @@ const buildLandlessRows = (body) =>
         [
             {
                 key: 'LandlessInDistrict',
-                label: 'Number of landless in District',
+                label: 'Number of Landless in District',
                 columnPrefix: 'Landless',
             },
             {
@@ -105,7 +115,12 @@ const buildLandlessRows = (body) =>
             },
             {
                 key: 'BeneficiariesLandPurchaseAssistance',
-                label: 'Beneficiaries provided financial assistance for purchase of land',
+                label: 'Number of beneficiaries provided financial assistance for purchase of land',
+                columnPrefix: 'Landless',
+            },
+            {
+                key: 'HouseConstLandAllot',
+                label: 'After land allotment house constructed under PMAY-G',
                 columnPrefix: 'Landless',
             },
         ],
@@ -118,32 +133,37 @@ const buildConvergenceRows = (body) =>
         [
             {
                 key: 'BeneficiariesToiletProvided',
-                label: 'Beneficiaries provided toilet',
+                label: 'Number of PMAY-G beneficiaries provided with functional toilets',
                 columnPrefix: 'Convergence',
             },
             {
                 key: 'BeneficiariesElectricityConnection',
-                label: 'Beneficiaries provided electricity connection',
+                label: 'Number of beneficiaries provided electricity connection',
                 columnPrefix: 'Convergence',
             },
             {
                 key: 'BeneficiariesLPGConnection',
-                label: 'Beneficiaries provided LPG connection',
+                label: 'Number of beneficiaries provided LPG connection',
                 columnPrefix: 'Convergence',
             },
             {
                 key: 'BeneficiariesWaterConnection',
-                label: 'Beneficiaries provided water connection',
+                label: 'Number of beneficiaries provided water connection',
                 columnPrefix: 'Convergence',
             },
             {
                 key: 'BeneficiariesConnectedWithSHG',
-                label: 'Beneficiaries connected with SHG',
+                label: 'Are PMAY-G beneficiaries linked with SHGs?',
                 columnPrefix: 'Convergence',
             },
             {
                 key: 'BeneficiariesVBGRAMGMNREGAWages',
-                label: 'Beneficiaries who received VB-G RAM G / MGNREGA wages',
+                label: 'Number of beneficiaries who received VB-G RAM G / MNREGA wages',
+                columnPrefix: 'Convergence',
+            },
+            {
+                key: 'RampsProvidedDivyangjan',
+                label: 'Are ramps provided in PMAY-G house for Divyangjan beneficiaries? Is any additional financial assistance provided for their construction?',
                 columnPrefix: 'Convergence',
             },
         ],
@@ -165,6 +185,8 @@ exports.saveDistrict = makeSaveHandler({
         Latitude: 'Latitude',
         Longitude: 'Longitude',
 
+        IPAdress: 'IP',
+
         // Scheme
         SchemeImplemented: 'SchemeImplemented',
 
@@ -177,6 +199,11 @@ exports.saveDistrict = makeSaveHandler({
         SanctionedHouses2016To2025: 'SanctionedHouses2016To2025',
         TargetHouses2026_27: 'TargetHouses2026_27',
         SanctionedHouses2026_27: 'SanctionedHouses2026_27',
+        CompletedHouses2016To2025: 'CompletedHouses2016To2025',
+        CompletedHouses2026_27: 'CompletedHouses2026_27',
+
+        // State top-up assistance
+        AssistanceStateTopup: 'AssistanceStateTopup',
 
         // Financial assistance
         TotalAssistancePerUnit: 'TotalAssistancePerUnit',
@@ -196,6 +223,8 @@ exports.saveDistrict = makeSaveHandler({
         // Grievances
         GrievancesReceived: 'GrievanceReceived',
         GrievancesResolved: 'GrievanceResolve',
+        NatureGrievance: 'NatureGrievance',
+        AverageTimeGrievance: 'AverageTimeGrievanc',
         HelplineSetUp: 'HelplineNumber',
         OmbudspersonServiceUtilized: 'ServiceOmbudsperson',
 
@@ -212,6 +241,7 @@ exports.saveDistrict = makeSaveHandler({
         IECAudioVisualMedia: 'AudioMedia',
         IECRegionalFolkMedia: 'RegionalMedia',
         IECAnyOtherMode: 'AnyOtherMode',
+
     },
 
     children: [
@@ -256,6 +286,8 @@ exports.saveDistrict = makeSaveHandler({
             consumes: YEARS.flatMap((year) => [
                 `TrainingsConducted${year}`,
                 `PeopleTrained${year}`,
+                `DetailsMasonsDisplayed${year}`,
+                `HouseConstructed${year}`,
             ]),
         },
         {
@@ -267,6 +299,7 @@ exports.saveDistrict = makeSaveHandler({
                 `LandlessInDistrict${year}`,
                 `BeneficiariesProvidedLand${year}`,
                 `BeneficiariesLandPurchaseAssistance${year}`,
+                `HouseConstLandAllot${year}`,
             ]),
         },
         {
@@ -281,6 +314,7 @@ exports.saveDistrict = makeSaveHandler({
                 `BeneficiariesWaterConnection${year}`,
                 `BeneficiariesConnectedWithSHG${year}`,
                 `BeneficiariesVBGRAMGMNREGAWages${year}`,
+                `RampsProvidedDivyangjan${year}`,
             ]),
         },
     ],

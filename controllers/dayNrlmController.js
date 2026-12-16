@@ -124,7 +124,8 @@ const mainMap = {
 
     // New livelihood and CIF fields
     rblVOReceivedCIF: 'VOReceivedCIF',
-    txtVOReceivedCIFAmount: 'VOReceivedCIFAmount',
+    txtNoVOReceivedCIF: 'NoVOReceivedCIF',
+    txtTotalCIFProvided: 'VOReceivedCIFAmount',
     txtSocialActivities: 'SocialActivities',
     txtFarmLivelihoodInterventions: 'FarmLivelihoodInterventions',
     txtGoatery: 'Goatery',
@@ -139,8 +140,16 @@ const mainMap = {
     txtIrrigationSupport: 'IrrigationSupport',
     txtVermicomposting: 'Vermicomposting',
     txtAgricultureAlliedLivelihoods: 'AgricultureAlliedLivelihoods',
-    rblVillageUnderCHC: 'VillageUnderCHC',
     txtKitchenGardenNutriGarden: 'KitchenGardenNutriGarden',
+
+
+
+    IPAdress: 'IP',
+    rblKnowTargetHH: 'VOKnowTargetHH',
+    txtTargetHHFY: 'VOTargetHHFY',
+    txtHHMobilizedFY: 'VOHHMobilizedFY',
+    txtDateNRLMIntoGP: 'DAYNRLMDate',
+
 };
 
 /*
@@ -155,8 +164,8 @@ const shgMemberMap = {
     ddlGender: 'Gender',
     txtGroupFormationDate: 'GroupFormationDate',
     ddlMotivatedSHG: 'MotivatedSHG',
-    rblCRPProvidedTraining: 'SHGsTrainingReceived',
-    txtNoCRPProvidedTraining: 'WhoProvidedTraining',
+    rblSHGReceivedTraining: 'SHGsTrainingReceived',
+    ddlTrainingProvidedBy: 'WhoProvidedTraining',
     ddlRevivalSHG: 'RevivalSHG',
     ddlSHGMembersContributing: 'SHGMembersContributing',
     rblLendingFunds: 'LendingFunds',
@@ -170,8 +179,12 @@ const shgMemberMap = {
     txtSHGFunds: 'SHGFunds',
     txtCorpusSHG: 'CorpusSHG',
     txtDateOfJoining: 'DateOfJoining',
-    rblRFReceived: 'RFReceived',
-    rblCIFReceived: 'CIFReceived',
+    rblReceiveRF: 'RFReceived',
+    rblSHGReceivedCIF: 'CIFReceived',
+    txtNoReceiveRF: 'NoRFReceived',
+    txtNoSHGReceivedCIF: 'NoCIFReceived',
+    txtNoSHGReceivedTraining: 'NoSHGReceivedTraining',
+    txtOtherTrainingProvidedBy: 'OtherTrainingProvidedBy',
 };
 
 /*
